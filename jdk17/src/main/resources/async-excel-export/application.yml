@@ -1,0 +1,24 @@
+server:
+  address: 127.0.0.1
+  port: 8087
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/exportdb;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: ""
+    hikari:
+      maximum-pool-size: 12
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:/async-excel-export/schema.sql
+export:
+  nas-root: ./data/nas
+  sync-threshold: 1000
+  shard-id-span: 5000
+  page-size: 500
+  worker-threads: 4
+  queue-capacity: 8
+  retry-delay-ms: 2000
+  poll-ms: 500
+  sample-rows: 20000
