@@ -25,6 +25,10 @@ hs_err_pid*
 replay_pid*
 
 .idea/
+# Maven 导入时重新生成的 Eclipse / Java Language Server 元数据
+.classpath
+.project
+.settings/
 target/
 .DS_Store
 **/.DS_Store
@@ -36,3 +40,8 @@ target/
 .env.*
 !.env.example
 ollama-models/
+/.archify/
+/logs/
+/logs/excel-oom/
+/logs/excel-oom-normal/
+/logs/oom/

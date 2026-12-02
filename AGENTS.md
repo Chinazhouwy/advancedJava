@@ -1,34 +1,26 @@
 # AGENTS.md - 代码智能体开发指南
-本文档为在本代码仓库中工作的AI编码智能体提供核心操作规范。本仓库是基于**Java 17 + Maven + Spring Boot 3.3.0**的Java进阶项目，核心内容包括：Java Agent技术、并发编程模式、Java Records特性、序列化（Jackson/Fastjson2）、IO操作以及Spring框架集成。
+本文档为在本代码仓库中工作的AI编码智能体提供核心操作规范。本仓库是基于**Maven 多模块 + Spring Boot 3.3.0（仅 jdk17）**的Java进阶项目，核心内容包括：Java Agent技术、并发编程模式、Java Records特性、序列化（Jackson/Fastjson2）、IO操作以及Spring框架集成。
 
 ---
-## 构建命令
+## 模块与构建命令
+- `jdk8`：兼容 Java 8 的基础示例。不要引入 Java 9+ API 或高版本运行时依赖。
+- `jdk17`：Records、Spring Boot 3 和其他 Java 17 示例。
+- `jdk21`：ta4j 示例及其资源。
+- `jdk25`：虚拟线程与预览 API；必须用 JDK 25 构建和运行。
+
+从根目录执行，Maven 根据自身运行 JDK 决定聚合模块。单独运行插件目标时使用 `-pl` 指定模块：
+
 ```bash
-# 清理并编译代码
-mvn clean compile
-# 清理并打包（生成普通JAR + 包含所有依赖的可执行Uber JAR）
-mvn clean package
-# 清理并安装到本地Maven仓库
-mvn clean install
-# 跳过测试构建
-mvn clean package -DskipTests
-# 运行Spring Boot应用
-mvn spring-boot:run
+mvn clean verify
+mvn -pl jdk8 clean verify
+mvn -pl jdk17 clean package -DskipTests
+mvn -pl jdk17 spring-boot:run -Dspring-boot.run.main-class=com.advancedjava.springwebflux.SpringWebFluxDemoApplication
+mvn -pl jdk17 test -Dtest=CandidateProfileTest
+mvn -pl jdk17 test -Dtest=CandidateProfileTest#shouldTrimNameAndDefensivelyCopySkills
+mvn -pl jdk17 test '-Dtest=*Record*Test'
 ```
 
----
-## 测试命令
-```bash
-# 运行所有测试
-mvn test
-# 运行单个测试类
-mvn test -Dtest=CandidateProfileTest
-# 运行单个测试方法
-mvn test -Dtest=CandidateProfileTest#shouldTrimNameAndDefensivelyCopySkills
-# 运行名称匹配指定模式的测试
-mvn test -Dtest=*Record*Test
-```
-测试框架使用：JUnit 4.13.1 + Hamcrest断言库，测试代码统一存放在`src/test/java`目录下。
+测试位于各模块的 `src/test/java`。`jdk17` 支持 JUnit 4（Vintage）与 JUnit 5。
 
 ---
 ## 代码风格规范
@@ -67,5 +59,5 @@ mvn test -Dtest=*Record*Test
 2. 现有文件中的中文注释要保持一致性（项目以教学演示为目的）
 3. 代码清晰度优先于微优化（教学属性是本项目核心）
 4. 新增功能必须包含对应的测试覆盖
-5. 禁止使用Maven以外的构建工具，Java版本锁定为17+
+5. 禁止使用 Maven 以外的构建工具，各模块遵循自己的 Java 版本
 6. Spring组件开发：遵循Spring Boot规范，优先使用构造注入而非字段注入
